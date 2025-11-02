@@ -2,17 +2,16 @@
 import React, { useState } from 'react';
 import {
   DndContext,
-  closestCenter,
+  closestCorners,
   PointerSensor,
   useSensor,
   useSensors,
   DragOverlay,
   useDroppable,
 } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 import { SortablePostline } from './SortablePostline';
-import { SortableDatabase } from './SortableDatabase';
+import { DraggableDatabase } from './DraggableDatabase';
 import { generateMockData } from './mockData';
 
 const { databases: initialDatabases, postlines: initialPostlines } = generateMockData();
@@ -74,15 +73,14 @@ export default function App() {
     );
   };
 
-  // Make Library a droppable (for visual consistency, though not used for drops)
-  const { setNodeRef: libraryRef } = useDroppable({ id: 'library' });
+
 
   return (
     <div className="app">
       <h1>Postline Manager</h1>
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCenter}
+        collisionDetection={closestCorners}
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
@@ -90,7 +88,6 @@ export default function App() {
         <div style={{ display: 'flex', gap: '20px', padding: '20px', flexWrap: 'wrap' }}>
           {/* Available Databases — ONLY draggable source */}
           <div
-            ref={libraryRef}
             className="postline library"
             style={{
               backgroundColor: '#f1f5f9',
@@ -101,11 +98,9 @@ export default function App() {
             }}
           >
             <h3>Available Databases</h3>
-            <SortableContext items={initialDatabases.map(db => db.id)} strategy={verticalListSortingStrategy}>
-              {initialDatabases.map(db => (
-                <SortableDatabase key={db.id} id={db.id} data={db} />
-              ))}
-            </SortableContext>
+            {initialDatabases.map(db => (
+              <DraggableDatabase key={db.id} id={db.id} data={db} />
+            ))}
           </div>
 
           {/* Postlines */}
@@ -132,7 +127,7 @@ export default function App() {
           ))}
         </div>
 
-        <DragOverlay>
+        <DragOverlay dropAnimation={null}>
           {activeId && databaseMap[activeId] && (
             <div className="database-card dragging" style={{
               padding: '10px',
