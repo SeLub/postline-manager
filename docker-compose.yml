@@ -1,0 +1,91 @@
+services:
+  # MongoDB Database
+  db:
+    image: mongo:7
+    container_name: postline-db
+    hostname: mongo
+    networks:
+      - postline-network
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=pass
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  # Mongo Express (Database Admin UI)
+  mongo-express:
+    image: mongo-express:latest
+    container_name: postline-mongo-express
+    networks:
+      - postline-network
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=admin
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=pass
+      - ME_CONFIG_MONGODB_SERVER=db
+      - ME_CONFIG_MONGODB_AUTH_DATABASE=admin
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # Fastify Backend Server
+  server:
+    build: 
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: postline-server
+    networks:
+      - postline-network
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGODB_URI=mongodb://admin:pass@db:27017/postline?authSource=admin
+      - PORT=3000
+      - NODE_ENV=development
+    depends_on:
+      - db
+    volumes:
+      - ./server:/usr/src/app
+      - /usr/src/app/node_modules
+    restart: unless-stopped
+
+  # React SPA (Development)
+  spa:
+    build:
+      context: ./spa
+      dockerfile: Dockerfile
+    container_name: postline-spa
+    networks:
+      - postline-network
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./spa:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+  # Astro Website
+  website:
+    build:
+      context: ./website
+      dockerfile: Dockerfile
+    container_name: postline-website
+    networks:
+      - postline-network
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./website:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+
+networks:
+  postline-network:
+    driver: bridge

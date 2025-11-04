@@ -1,73 +1,92 @@
-# Postline Manager
+# Postline Manager - Monorepo
 
-A drag-and-drop UI for composing **Postlines** (Telegram bot publishing configurations) from shared **Databases** of content. Built with **React**, **Vite**, and **dnd-kit**.
+A comprehensive Telegram bot publishing management system with drag-and-drop UI for composing Postlines from shared content databases.
 
-Inspired by Trello, this tool lets you:
-- Maintain a library of content databases (e.g., "Astrology Tips", "History Facts")
-- Assign databases to Postlines (bot/channel configurations)
-- Each Postline can combine multiple databases with custom schedules
-- Easily reconfigure by dragging and removing
+## 📁 Project Structure
 
-> 📌 **Note**: This is a frontend-only prototype. Backend integration (database storage, scheduling, Telegram bot API) is not included.
-
----
-
-## ✨ Features
-
-- **Shared Databases**: Databases are global resources — attaching to one Postline doesn’t remove them from the library.
-- **Drag-to-Attach**: Drag any database from the "Available Databases" list onto a Postline to add it.
-- **Remove with ✕**: Click the close button to detach a database from a specific Postline.
-- **Reusability**: The same database can be used in multiple Postlines.
-- **Responsive Layout**: Works in both narrow (mobile) and wide (desktop) views.
-
----
+```
+/postline-manager
+├── /db          → MongoDB Docker Compose
+├── /server      → Fastify backend (API routes, auth, business logic)
+├── /spa         → React SPA (dashboard, protected routes, drag-and-drop UI)
+└── /website     → Astro marketing site (blog, docs, pricing, landing pages)
+```
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+ recommended)
-- npm or pnpm
-
-### Installation
-
+### Full Stack Development (Docker)
 ```bash
-git clone https://github.com/your-username/postline-manager.git
-cd postline-manager
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop all services
+docker-compose down
+```
+
+**Services:**
+- SPA: http://localhost:3001
+- Server API: http://localhost:3000
+- Website: http://localhost:3002
+- MongoDB: mongodb://admin:pass@localhost:27017
+- Mongo Express: http://localhost:8081
+
+### Individual Development
+
+#### SPA Development
+```bash
+cd spa
 npm install
 npm run dev
 ```
 
-🛠️ Tech Stack 
-    Framework: React 18+
-    Bundler: Vite
-    Drag-and-Drop: dnd-kit 
-    Styling: Plain CSS (minimal, inline styles for simplicity)
-    Mock Data: Generated at runtime for demo purposes
-     
-📂 Project Structure
+#### Server Development
+```bash
+cd server
+npm install
+npm run dev
+```
 
-src/
-├── App.jsx              # Main application component
-├── SortableDatabase.jsx # Draggable database card (library only)
-├── SortablePostline.jsx # Postline container with remove button
-├── mockData.js          # Generates sample databases and postlines
-└── main.jsx             # Entry point
+#### Website Development
+```bash
+cd website
+npm install
+npm run dev
+```
 
-🧪 How It Works 
+#### Database Only
+```bash
+cd db
+docker-compose up -d
+```
 
-    Databases represent collections of posts (e.g., themed content).
-    Postlines represent Telegram bots that publish to specific channels.
-    Each Postline can reference multiple databases, each with its own schedule (placeholder in this demo).
-    The UI ensures:
-        Databases are never "moved" — only referenced.
-        Dragging always originates from the Available Databases panel.
-        No duplicate attachments within the same Postline.
-         
-🤝 Future Improvements 
+## ✨ Features
 
-    Edit schedule per database in a Postline
-    Persist state to localStorage or backend
-    Add search/filter in Available Databases
-    Support reordering databases within a Postline
-    Dark mode toggle
-     
+- **Shared Databases**: Global content resources reusable across multiple Postlines
+- **Drag-to-Attach**: Intuitive drag-and-drop interface
+- **Authentication**: Login/Register system with dark/light mode
+- **Responsive Design**: Works on desktop and mobile
+- **Monorepo Architecture**: Organized codebase for scalability
+- **Docker Support**: Full containerization for easy development
+
+## 🛠️ Tech Stack
+
+- **Frontend**: React 18+ with Vite
+- **Backend**: Fastify with TypeScript
+- **Marketing**: Astro with Titan Core template
+- **Database**: MongoDB 7 with Mongoose
+- **Drag & Drop**: dnd-kit
+- **Containerization**: Docker & Docker Compose
+
+## 🔧 Environment Variables
+
+### Server
+- `MONGODB_URI` - MongoDB connection string
+- `PORT` - Server port (default: 3000)
+- `NODE_ENV` - Environment (development/production)
+
+### Database
+- `MONGO_INITDB_ROOT_USERNAME=admin`
+- `MONGO_INITDB_ROOT_PASSWORD=pass`

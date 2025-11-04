@@ -1,0 +1,149 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tantml:react-router'
+import { useState } from 'react'
+import {
+  DndContext,
+  closestCorners,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragOverlay,
+} from '@dnd-kit/core'
+import { Layout } from '../components/Layout'
+import { mockPostlines, mockDatabases } from '../mockData'
+
+function DraggableDatabase({ id, data }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id,
+    data,
+  })
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        opacity: isDragging ? 0.8 : 1,
+        cursor: 'grab',
+        padding: '10px',
+        margin: '6px 0',
+        background: '#e2e8f0',
+        borderRadius: '6px',
+        fontSize: '14px',
+        userSelect: 'none',
+      }}
+      {...attributes}
+      {...listeners}
+    >
+      {data.title}
+    </div>
+  )
+}
+
+function DroppablePostline({ postline, onDrop }) {
+  const { setNodeRef, isOver } = useDroppable({ id: postline.id })
+
+  return (
+    <div
+      ref={setNodeRef}
+      className="item-card"
+      style={{
+        border: `2px solid ${isOver ? '#3b82f6' : '#e2e8f0'}`,
+      }}
+    >
+      <img src={postline.image} alt={postline.title} className="item-image" />
+      <div className="item-content">
+        <h3 className="item-title">{postline.title}</h3>
+        <p className="item-description">{postline.description}</p>
+        <div className="item-meta">
+          <span className={`item-status ${postline.status}`}>{postline.status}</span>
+          <span className="item-date">
+            Updated {new Date(postline.updatedAt).toLocaleDateString()}
+          </span>
+        </div>
+        <div className="item-schedule">{postline.schedule}</div>
+      </div>
+      <div className="item-actions">
+        <button className="btn-secondary">Edit</button>
+        <button className="btn-secondary">Configure</button>
+      </div>
+    </div>
+  )
+}
+
+function PostlinesPage() {
+  const [activeId, setActiveId] = useState(null)
+  const sensors = useSensors(useSensor(PointerSensor))
+
+  const handleDragStart = (event) => {
+    setActiveId(event.active.id)
+  }
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event
+    setActiveId(null)
+
+    if (!over) return
+
+    console.log(`Dropped database ${active.id} on postline ${over.id}`)
+    // Here you would update the postline with the attached database
+  }
+
+  return (
+    <Layout>
+      <div className="page-header">
+        <h1>Postlines</h1>
+        <div className="page-actions">
+          <button className="view-toggle">📋</button>
+          <button className="view-toggle active">🔲</button>
+          <button className="btn-primary">+ New Postline</button>
+        </div>
+      </div>
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="postlines-layout">
+          <div className="databases-sidebar">
+            <h3>Available Databases</h3>
+            <div className="databases-list">
+              {mockDatabases.map(db => (
+                <DraggableDatabase key={db.id} id={db.id} data={db} />
+              ))}
+            </div>
+          </div>
+
+          <div className="items-grid">
+            {mockPostlines.map(postline => (
+              <DroppablePostline
+                key={postline.id}
+                postline={postline}
+                onDrop={() => {}}
+              />
+            ))}
+          </div>
+        </div>
+
+        <DragOverlay dropAnimation={null}>
+          {activeId && (
+            <div style={{
+              padding: '10px',
+              background: '#e2e8f0',
+              borderRadius: '6px',
+              fontSize: '14px',
+              maxWidth: '200px',
+            }}>
+              {mockDatabases.find(db => db.id === activeId)?.title}
+            </div>
+          )}
+        </DragOverlay>
+      </DndContext>
+    </Layout>
+  )
+}
+
+export const Route = createFileRoute('/postlines')({
+  component: PostlinesPage,
+})
